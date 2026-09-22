@@ -1,0 +1,1 @@
+import{pr as e}from"./three.webgpu-eNSoWuaI.js";export{e as WebGPURenderer};

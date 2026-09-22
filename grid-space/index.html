@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>AETHER // Autonomous Orbital Compute Fabric & Neural Cluster Array</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script type="module" crossorigin src="/grid-space/assets/index-DU7NpT1z.js"></script>
+    <link rel="modulepreload" crossorigin href="/grid-space/assets/three.webgpu-eNSoWuaI.js">
+    <link rel="stylesheet" crossorigin href="/grid-space/assets/index-DuNcotJn.css">
+  </head>
+  <body>
+    <!-- Subtle Spatial HUD Grid Overlay -->
+    <div class="spatial-grid-overlay" aria-hidden="true">
+      <span class="screen-crosshair top-left">+</span>
+      <span class="screen-crosshair top-right">+</span>
+      <span class="screen-crosshair bottom-left">+</span>
+      <span class="screen-crosshair bottom-right">+</span>
+    </div>
+
+    <!-- Vertical Side Rails (HUD Coordinates & Mission Status) -->
+    <aside id="vertical-rail-left" class="hud-vertical-rail left" aria-hidden="true">
+      <span>ORBITAL FABRIC // SYS 07 · SECTOR α · LAT 48.85°N</span>
+    </aside>
+    <aside id="vertical-rail-right" class="hud-vertical-rail right" aria-hidden="true">
+      <span>TELEMETRY SYNC // 144 ACTIVE NODES · 142.5 PFLOPS</span>
+    </aside>
+
+    <canvas id="canvas"></canvas>
+
+    <!-- Top Left Header HUD: Brand, Telemetry, Obsidian Dock & 4 Partner Squares -->
+    <header id="header-hud">
+      <div class="hero-eyebrow">
+        <span class="live-dot"></span>
+        <span class="eyebrow-text">AETHER // ORBITAL COMPUTE MATRIX</span>
+        <span class="fleet-tag">CLUSTER V3.4</span>
+      </div>
+      <h1 class="title">Quantum Neural Fabric</h1>
+      <p class="subtitle">144 Entangled Micro-Nodes · Distributed Planetary Deep Inference Grid</p>
+
+      <!-- Live Engine Telemetry Strip -->
+      <div class="engine-telemetry-hud" aria-label="System Performance">
+        <div class="hud-stat-chip">
+          <span class="chip-label">FPS</span>
+          <span class="chip-val" id="hud-fps">60</span>
+        </div>
+        <div class="hud-stat-chip">
+          <span class="chip-label">LATENCY</span>
+          <span class="chip-val" id="hud-ms">16.6ms</span>
+        </div>
+        <div class="hud-stat-chip">
+          <span class="chip-label">NODES</span>
+          <span class="chip-val">144 ACTIVE</span>
+        </div>
+        <div class="hud-stat-chip">
+          <span class="chip-label">TOPOLOGY</span>
+          <span class="chip-val chip-highlight">12×12 MESH</span>
+        </div>
+      </div>
+
+      <!-- Obsidian Spatial HUD Dock (Audio/Tour Player, Scrubber, World Clocks) -->
+      <div id="obsidian-spatial-dock" class="spatial-glass-card" aria-label="Mission Telemetry & Audio HUD">
+        <span class="hud-crosshair tl">+</span>
+        <span class="hud-crosshair tr">+</span>
+        <span class="hud-crosshair bl">+</span>
+        <span class="hud-crosshair br">+</span>
+
+        <!-- Top Action Pills -->
+        <div class="obsidian-top-bar">
+          <button class="obsidian-pill" id="btn-info-credits" title="Cluster Specifications & Architecture">
+            <span>INFO &amp; CREDITS</span>
+          </button>
+          <button class="obsidian-pill primary" id="btn-cinema" title="Fly the cinematic viewpoint tour">
+            <span class="cta-pulse"></span>
+            <span>LAUNCH CAMPAIGN GBL M</span>
+          </button>
+        </div>
+
+        <!-- Scrubber Line & Audio Telemetry (Obsidian Style) -->
+        <div class="obsidian-scrubber-row">
+          <div class="obsidian-playback-btn" id="obsidian-playback-btn" title="Toggle Tour Auto-Playback">
+            <span class="playback-icon" id="playback-icon">■</span>
+            <span class="playback-label" id="playback-label">PAUSE</span>
+          </div>
+          <div class="obsidian-progress-track">
+            <div class="obsidian-progress-fill" id="obsidian-progress-fill">
+              <span class="obsidian-progress-thumb"></span>
+            </div>
+          </div>
+          <span class="obsidian-timestamp" id="obsidian-timestamp">00:54</span>
+          <div class="obsidian-sound-indicator">
+            <span class="sound-pulse-dot"></span>
+            <span class="sound-text">SOUND <b class="sound-on">ON</b></span>
+          </div>
+        </div>
+
+        <!-- 3-Column Multi-Zone Orbital Clocks (Obsidian Style) -->
+        <div class="obsidian-world-clocks">
+          <div class="clock-col">
+            <span class="clock-time" id="clock-paris">04:00:34</span>
+            <span class="clock-city">PARIS</span>
+            <span class="clock-address">3 PL. DES VICTOIRES<br>75001 PARIS<br>FRANCE</span>
+          </div>
+          <div class="clock-col">
+            <span class="clock-time" id="clock-ny">22:00:34</span>
+            <span class="clock-city">NEW YORK</span>
+            <span class="clock-address">590 MADISON AVE<br>NY 10022<br>UNITED STATES</span>
+          </div>
+          <div class="clock-col">
+            <span class="clock-time" id="clock-tokyo">12:00:34</span>
+            <span class="clock-city">TOKYO</span>
+            <span class="clock-address">6-10-1 ROPPONGI<br>MINATO-KU 106-6108<br>JAPAN</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Squares in Same Width as Left Widget (410px, border-radius: 24px, Real White Brand Logos) -->
+      <div id="obsidian-logos-grid" class="logos-square-row" aria-label="Tier-1 Silicon & Quantum Hardware Partners">
+        <!-- 1. NVIDIA -->
+        <div class="logo-square-card spatial-glass-card" title="NVIDIA AI & Accelerated Computing">
+          <span class="hud-crosshair tl">+</span>
+          <span class="hud-crosshair tr">+</span>
+          <span class="hud-crosshair bl">+</span>
+          <span class="hud-crosshair br">+</span>
+          <svg class="real-brand-svg" viewBox="0 0 120 70" fill="currentColor">
+            <path d="M60 14c-16.5 0-30 13.5-30 30 0 4.2.8 8.1 2.2 11.6 1.8-5.6 6-10.2 11.8-12.2-1.2-2.8-1.8-5.8-1.8-9 0-12.4 10-22.4 22.4-22.4 8.6 0 16 4.8 19.8 12 3.2-2.2 7-3.6 11.2-3.6 1.2 0 2.4.1 3.5.4-5.8-15.5-19.6-26.8-39.1-26.8zm-2.2 18.2c-8.4 0-15.2 6.8-15.2 15.2 0 2.6.6 5 1.8 7.2 3.6-2.2 7.8-3.4 12.2-3.4 6 0 11.6 2.2 15.8 6-1.8-8.2-9-15-17.6-15zm2.2 9.2c4.8 0 8.6 3.8 8.6 8.6 0 1.6-.4 3-1.2 4.4 3.4 2.8 7.8 4.6 12.6 4.6 2.6 0 5-.6 7.2-1.6-3.4 7.2-10.6 12.2-19 12.2-11.6 0-21-9.4-21-21 0-3.8 1-7.4 2.8-10.4 2.8 2.2 6.2 3.2 10 3.2z"/>
+          </svg>
+          <span class="logo-card-label">NVIDIA</span>
+        </div>
+
+        <!-- 2. TSMC -->
+        <div class="logo-square-card spatial-glass-card" title="TSMC Semiconductor Foundry">
+          <span class="hud-crosshair tl">+</span>
+          <span class="hud-crosshair tr">+</span>
+          <span class="hud-crosshair bl">+</span>
+          <span class="hud-crosshair br">+</span>
+          <svg class="real-brand-svg" viewBox="0 0 120 70" fill="currentColor">
+            <rect x="42" y="16" width="9" height="9" rx="2" transform="rotate(45 46.5 20.5)"/>
+            <rect x="58" y="16" width="9" height="9" rx="2" transform="rotate(45 62.5 20.5)"/>
+            <rect x="74" y="16" width="9" height="9" rx="2" transform="rotate(45 78.5 20.5)"/>
+            <rect x="42" y="32" width="9" height="9" rx="2" transform="rotate(45 46.5 36.5)"/>
+            <rect x="58" y="32" width="9" height="9" rx="2" transform="rotate(45 62.5 36.5)"/>
+            <rect x="74" y="32" width="9" height="9" rx="2" transform="rotate(45 78.5 36.5)"/>
+            <rect x="42" y="48" width="9" height="9" rx="2" transform="rotate(45 46.5 52.5)"/>
+            <rect x="58" y="48" width="9" height="9" rx="2" transform="rotate(45 62.5 52.5)"/>
+            <rect x="74" y="48" width="9" height="9" rx="2" transform="rotate(45 78.5 52.5)"/>
+          </svg>
+          <span class="logo-card-label">TSMC</span>
+        </div>
+
+        <!-- 3. INTEL -->
+        <div class="logo-square-card spatial-glass-card" title="Intel Silicon Computing">
+          <span class="hud-crosshair tl">+</span>
+          <span class="hud-crosshair tr">+</span>
+          <span class="hud-crosshair bl">+</span>
+          <span class="hud-crosshair br">+</span>
+          <svg class="real-brand-svg" viewBox="0 0 120 70" fill="currentColor">
+            <!-- Intel Wordmark -->
+            <path d="M22 28h5v24h-5zM22 20h5v5h-5zM42 34h-4v18h-5V34h-3v-4h3v-3c0-3.5 2.5-6 6-6h3v4h-2c-1.5 0-2 .8-2 2v3h4zM53 43c0-5 3.5-9 8.5-9 5.2 0 8.5 4 8.5 9.2 0 .5 0 1-.1 1.6H58c.4 2.8 2.4 4.4 5.2 4.4 2.2 0 4-1 4.8-2.6l4 2.2c-1.8 3-5 4.8-8.8 4.8-6.8 0-10.2-4.8-10.2-10.4zm12-1.5c-.3-2.6-2-4.2-4.2-4.2-2.4 0-4.2 1.6-4.6 4.2h8.8zM78 20h5v32h-5z"/>
+          </svg>
+          <span class="logo-card-label">INTEL</span>
+        </div>
+
+        <!-- 4. IBM QUANTUM -->
+        <div class="logo-square-card spatial-glass-card" title="IBM Quantum Architecture">
+          <span class="hud-crosshair tl">+</span>
+          <span class="hud-crosshair tr">+</span>
+          <span class="hud-crosshair bl">+</span>
+          <span class="hud-crosshair br">+</span>
+          <svg class="real-brand-svg" viewBox="0 0 120 70" fill="currentColor">
+            <!-- IBM 8-Bar Stripes -->
+            <path d="M25 20h12v3H25zM25 24h12v3H25zM25 28h12v3H25zM25 32h12v3H25zM25 36h12v3H25zM25 40h12v3H25zM25 44h12v3H25zM25 48h12v3H25z"/>
+            <path d="M42 20h22v3H42zM42 24h22v3H42zM42 28h10v3H42zM42 32h20v3H42zM42 36h20v3H42zM42 40h10v3H42zM42 44h22v3H42zM42 48h22v3H42z"/>
+            <path d="M69 20h26v3H69zM69 24h26v3H69zM69 28h7v3h-7zm12 0h7v3h-7zM69 32h26v3H69zM69 36h26v3H69zM69 40h7v3h-7zm12 0h7v3h-7zM69 44h26v3H69zM69 48h26v3H69z"/>
+          </svg>
+          <span class="logo-card-label">IBM-Q</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Right Side HUD Column: Filter Nav + Subsystem Telemetry & Architecture -->
+    <div id="spatial-right-stack">
+      <!-- Node Category Filter Pill Bar -->
+      <nav id="category-filter-nav" class="spatial-glass-card" aria-label="Node Filter System">
+        <span class="hud-crosshair tl">+</span>
+        <span class="hud-crosshair tr">+</span>
+        <span class="hud-crosshair bl">+</span>
+        <span class="hud-crosshair br">+</span>
+
+        <span class="nav-caption">FILTER //</span>
+        <div class="filter-pills" id="filter-pills">
+          <button class="filter-pill active" data-filter="all">ALL (144)</button>
+          <button class="filter-pill" data-filter="Q-CORE">QUANTUM</button>
+          <button class="filter-pill" data-filter="SYNAPSE">NEURAL</button>
+          <button class="filter-pill" data-filter="PHOTON">OPTICAL</button>
+          <button class="filter-pill" data-filter="MAGNETAR">SHIELD</button>
+        </div>
+      </nav>
+
+      <!-- Right Vertical Spatial HUD Strip: Subsystem Coherence & Node Meters -->
+      <aside id="spatial-vertical-hud" class="spatial-glass-card" aria-label="Subsystem Diagnostics & Architecture">
+        <span class="hud-crosshair tl">+</span>
+        <span class="hud-crosshair tr">+</span>
+        <span class="hud-crosshair bl">+</span>
+        <span class="hud-crosshair br">+</span>
+
+        <div class="vertical-hud-header">
+          <div class="vertical-hud-title-wrap">
+            <span class="vertical-radar-icon">✦</span>
+            <span class="vertical-hud-title">COMPUTE // MESH</span>
+          </div>
+          <span class="vertical-live-badge">SYNCED</span>
+        </div>
+
+        <!-- Coherence Radial Gauge (ECARAY / WeatherWise Style) -->
+        <div class="vertical-gauge-wrap">
+          <div class="gauge-container">
+            <svg class="radial-gauge-svg" viewBox="0 0 80 80">
+              <circle class="gauge-track" cx="40" cy="40" r="32"></circle>
+              <circle class="gauge-value" cx="40" cy="40" r="32"></circle>
+            </svg>
+            <div class="gauge-center-text">
+              <span class="gauge-pct">98.4%</span>
+              <span class="gauge-sub">COHERENCE</span>
+            </div>
+          </div>
+          <div class="gauge-meta-list">
+            <div class="gauge-meta-item">
+              <span class="meta-label">QUANTUM COUPLING</span>
+              <span class="meta-val">99.2%</span>
+            </div>
+            <div class="gauge-meta-item">
+              <span class="meta-label">CRYOGENIC BASE</span>
+              <span class="meta-val">14.8 mK</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subsystem Channel Meters with Glowing Bars (2-Color Theme) -->
+        <div class="subsystem-meters-list">
+          <div class="subsystem-meter-row">
+            <div class="meter-head">
+              <span class="meter-name">Q-CORE</span>
+              <span class="meter-pct">94%</span>
+            </div>
+            <div class="meter-bar-track">
+              <div class="meter-bar-fill" style="width: 94%;"></div>
+            </div>
+          </div>
+          <div class="subsystem-meter-row">
+            <div class="meter-head">
+              <span class="meter-name">SYNAPSE</span>
+              <span class="meter-pct">88%</span>
+            </div>
+            <div class="meter-bar-track">
+              <div class="meter-bar-fill" style="width: 88%;"></div>
+            </div>
+          </div>
+          <div class="subsystem-meter-row">
+            <div class="meter-head">
+              <span class="meter-name">PHOTON</span>
+              <span class="meter-pct">99%</span>
+            </div>
+            <div class="meter-bar-track">
+              <div class="meter-bar-fill" style="width: 99%;"></div>
+            </div>
+          </div>
+          <div class="subsystem-meter-row">
+            <div class="meter-head">
+              <span class="meter-name">MAGNETAR</span>
+              <span class="meter-pct">92%</span>
+            </div>
+            <div class="meter-bar-track">
+              <div class="meter-bar-fill" style="width: 92%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Resonance Sparkline Wave -->
+        <div class="vertical-sparkline-card">
+          <div class="sparkline-head">
+            <span class="sparkline-label">LATTICE RESONANCE</span>
+            <span class="sparkline-freq">3.64 THz</span>
+          </div>
+          <svg class="sparkline-svg" viewBox="0 0 160 36" fill="none">
+            <path class="sparkline-path-bg" d="M0,24 Q20,12 40,20 T80,14 T120,26 T160,18" />
+            <path class="sparkline-path" d="M0,24 Q20,12 40,20 T80,14 T120,26 T160,18" />
+            <circle class="sparkline-dot" cx="120" cy="26" r="3" />
+          </svg>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Infrastructure Providers Spatial Dock (User Custom Position: bottom: 84px; left: 71%; border-radius: 24px) -->
+    <aside id="hud-infrastructure-dock" class="spatial-glass-card" aria-label="Infrastructure Hardware Providers">
+      <span class="hud-crosshair tl">+</span>
+      <span class="hud-crosshair tr">+</span>
+      <span class="hud-crosshair bl">+</span>
+      <span class="hud-crosshair br">+</span>
+
+      <div class="infra-header-row">
+        <div class="infra-title-wrap">
+          <span class="infra-pulse-dot"></span>
+          <span class="infra-caption">INFRASTRUCTURE // HARDWARE PROVIDERS</span>
+        </div>
+        <span class="infra-status-chip">COHERENT</span>
+      </div>
+
+      <!-- Real White Brand Logos (AMD, ASML, ARM, AZURE) -->
+      <div class="infra-logos-grid">
+        <!-- AMD -->
+        <div class="infra-logo-chip" title="Advanced Micro Devices">
+          <svg class="infra-brand-svg" viewBox="0 0 100 40" fill="currentColor">
+            <path d="M12 8h12l-8 8h-8zM26 8h10l-10 10h-10zM12 20h12l-8 8h-8z"/>
+            <text x="44" y="27" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="20" letter-spacing="1">AMD</text>
+          </svg>
+        </div>
+
+        <!-- ASML -->
+        <div class="infra-logo-chip" title="ASML Lithography">
+          <svg class="infra-brand-svg" viewBox="0 0 100 40" fill="currentColor">
+            <text x="10" y="27" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="18" letter-spacing="3">ASML</text>
+          </svg>
+        </div>
+
+        <!-- ARM -->
+        <div class="infra-logo-chip" title="ARM Silicon Architecture">
+          <svg class="infra-brand-svg" viewBox="0 0 100 40" fill="currentColor">
+            <text x="14" y="27" font-family="'Space Grotesk', sans-serif" font-weight="600" font-size="19" letter-spacing="2">arm</text>
+          </svg>
+        </div>
+
+        <!-- MICROSOFT AZURE -->
+        <div class="infra-logo-chip" title="Microsoft Azure Quantum Fabric">
+          <svg class="infra-brand-svg" viewBox="0 0 110 40" fill="currentColor">
+            <rect x="8" y="10" width="7" height="7" rx="1"/>
+            <rect x="17" y="10" width="7" height="7" rx="1"/>
+            <rect x="8" y="19" width="7" height="7" rx="1"/>
+            <rect x="17" y="19" width="7" height="7" rx="1"/>
+            <text x="30" y="25" font-family="'Space Grotesk', sans-serif" font-weight="600" font-size="14" letter-spacing="0.5">Azure</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="infra-footer-row">
+        <span class="infra-meta-key">FABRIC PROTOCOL</span>
+        <span class="infra-meta-val">TSMC 1.4nm-Q // LOW JITTER 0.02ms</span>
+      </div>
+    </aside>
+
+    <!-- Unified Bottom Spatial Dock: Field Status, Viewpoints, Tour & Shortcuts -->
+    <div id="unified-bottom-dock" class="spatial-glass-card" aria-label="Constellation Controls & Viewpoints">
+      <span class="hud-crosshair tl">+</span>
+      <span class="hud-crosshair tr">+</span>
+      <span class="hud-crosshair bl">+</span>
+      <span class="hud-crosshair br">+</span>
+
+      <!-- Left Group: Field & Action Buttons -->
+      <div id="quadrant-pills" class="dock-subgroup">
+        <button class="pill active" data-index="0" id="btn-recenter-field" title="Recenter constellation view">
+          <span class="pill-key">01</span>
+          <span class="pill-text">Field</span>
+          <span class="pill-state">144u</span>
+        </button>
+
+        <button class="pill-action" id="btn-random-focus" title="Inspect a random active node">
+          <svg class="dock-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15 8 22 9 17 14 18 21 12 17 6 21 7 14 2 9 9 8 12 2"/></svg>
+          <span>Random</span>
+        </button>
+
+        <button class="pill-action" id="btn-speed-toggle" title="Cycle constellation drift speed">
+          <svg class="dock-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 19 22 12 13 5 13 19"></polygon><polygon points="2 19 11 12 2 5 2 19"></polygon></svg>
+          <span id="speed-label">1.0x</span>
+        </button>
+
+        <button class="pill-action" id="btn-audio-toggle" title="Toggle UI audio synthesizer">
+          <span id="audio-icon-wrap">
+            <svg class="dock-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+          </span>
+          <span id="audio-label">SFX: ON</span>
+        </button>
+      </div>
+
+      <div class="dock-vertical-divider" aria-hidden="true"></div>
+
+      <!-- Center Group: Cinema Viewpoints (POV Dock) -->
+      <nav id="pov-dock" class="dock-subgroup" aria-label="Hero camera viewpoints">
+        <span class="pov-caption">POV //</span>
+        <div class="pov-buttons" role="group" aria-label="Viewpoints">
+          <button class="pov-btn" data-pov="top-long" title="Top view, long">
+            <span class="pov-key">01</span><span class="pov-text">Top · Long</span>
+          </button>
+          <button class="pov-btn" data-pov="top-close" title="Top view, closer">
+            <span class="pov-key">02</span><span class="pov-text">Top · Close</span>
+          </button>
+          <button class="pov-btn active" data-pov="hero" title="Default hero view">
+            <span class="pov-key">03</span><span class="pov-text">Hero</span>
+          </button>
+        </div>
+        <label class="pov-auto" title="Slowly tour viewpoints when the mouse is idle">
+          <input type="checkbox" id="pov-auto" checked />
+          <span class="pov-check" aria-hidden="true"></span>
+          <span>Auto</span>
+        </label>
+      </nav>
+
+      <div class="dock-vertical-divider" aria-hidden="true"></div>
+
+      <!-- Right Group: Controls Hint -->
+      <div id="hint-hud" class="dock-subgroup" aria-label="Navigation Shortcuts">
+        <span class="hint"><kbd>Drag</kbd> Orbit</span><i>·</i>
+        <span class="hint"><kbd>Scroll</kbd> Flow</span><i>·</i>
+        <span class="hint"><kbd>Click</kbd> Inspect</span><i>·</i>
+        <span class="hint"><kbd>Esc</kbd> Release</span>
+      </div>
+    </div>
+
+    <!-- Focus Mode Low-Opacity Spatial Glass Cockpit (Vertically Centered) -->
+    <aside id="focus-panel" class="spatial-glass-card" aria-hidden="true">
+      <span class="hud-crosshair tl">+</span>
+      <span class="hud-crosshair tr">+</span>
+      <span class="hud-crosshair bl">+</span>
+      <span class="hud-crosshair br">+</span>
+
+      <div class="panel-header-row">
+        <button id="focus-close" aria-label="Back to field">
+          <span class="back-arrow" aria-hidden="true">←</span>
+          <span>Return To Fleet</span>
+        </button>
+        <div class="panel-live-beacon">
+          <span class="live-dot pulse-fast"></span>
+          <span>COHERENT</span>
+        </div>
+      </div>
+
+      <div class="focus-identity-block">
+        <div id="focus-eyebrow">UNIT // 01.01</div>
+        <h2 id="focus-title">—</h2>
+      </div>
+      
+      <div class="focus-body-card">
+        <p id="focus-body"></p>
+      </div>
+
+      <!-- Live Diagnostics Sub-Card (Ron Design Style) -->
+      <div class="focus-diagnostics-notice">
+        <div class="notice-head">
+          <span class="notice-icon">▲</span>
+          <span class="notice-title">SYSTEM CAPACITY &amp; DEVIATION</span>
+          <span class="notice-badge">OPTIMAL</span>
+        </div>
+        <div class="notice-row">
+          <span class="notice-stat">0 COHERENCE FAULTS</span>
+          <span class="notice-sep">·</span>
+          <span class="notice-stat">UPLINK STABLE 2.4 TBPS</span>
+        </div>
+      </div>
+
+      <!-- Telemetry metric cards (6-card grid populated dynamically) -->
+      <div id="focus-stats"></div>
+
+      <!-- Interactive Node Actions -->
+      <div id="focus-actions">
+        <button id="btn-diagnostic-pulse" class="telemetry-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+          Pulse Telemetry
+        </button>
+        <button id="btn-sync-node" class="telemetry-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Sync Lattice
+        </button>
+      </div>
+
+      <div class="signal-row" aria-hidden="true">
+        <span class="signal-label">QUANTUM LINK</span>
+        <span class="signal-dots"><i></i><i></i><i></i><i></i></span>
+        <span class="signal-hint">Esc to release</span>
+      </div>
+
+      <!-- Lock sequence + fabric sigils -->
+      <ol class="focus-steps" aria-label="Lock sequence">
+        <li class="done"><span class="step-n">01</span><span>ACQUIRE</span></li>
+        <li class="done"><span class="step-n">02</span><span>LOCK</span></li>
+        <li class="live"><span class="step-n">03</span><span>SYNC</span></li>
+      </ol>
+      <div class="focus-logo-row" aria-hidden="true">
+        <span class="focus-logo" title="Orbital ring">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.5"/><ellipse cx="12" cy="12" rx="10" ry="4"/></svg>
+        </span>
+        <span class="focus-logo" title="Lattice cell">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 5v10l-8 5-8-5V7z"/></svg>
+        </span>
+        <span class="focus-logo" title="Signal pulse">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg>
+        </span>
+        <span class="focus-logo" title="Shielded core">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg>
+        </span>
+        <span class="focus-logo-word">AETHER INFRASTRUCTURE</span>
+      </div>
+    </aside>
+
+  </body>
+</html>
